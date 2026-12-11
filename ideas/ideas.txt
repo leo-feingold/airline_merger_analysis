@@ -6,6 +6,17 @@ Steps to answer:
 
 1) Explore dataset, get comfortable
 2) Look for routes that are "similar" to each other (How do we define similar? Similar distance, passenger volume, and pre-merger fare trends?)
-3) 
+3) Determine if a given route was effected by the merger or not (How? Either none, one of both airline were covering that route, so work based on that?)
+4) Analyze: 
 
-For example, if average fares rise $25 on overlap routes and $10 on comparable routes, the difference-in-differences estimate is $15.
+For example, if average fares rise $25 on "merger effected" routes and $10 on comparable, non merger effected routes, the difference-in-differences estimate is $15.
+
+Other ideas:
+
+Matrix completion. We set up a matrix of routes and quarter/year. We populate the matrix with the prices before the merger, and also the prices 
+after the merger in non effected routes, and use matrix completion to predict what the price would have been in the merger-effected routes if 
+not for the merger. Then, we compare that to the observed prices. 
+
+Also, to validate the matrix completion model, mask a similar block of quarters entirely before the merger and see how well the model 
+reconstructs the known fares. That tests whether the method can predict a whole future stretch for a route, which is the job you’ll 
+actually ask it to do.
