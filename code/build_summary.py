@@ -15,7 +15,7 @@ def build_summary():
     for year in years:
         for quarter in quarters: 
             print(f"Loading: {year}, Q{quarter}")
-            df = pd.read_csv(f"data/data_{year}/Origin_and_Destination_Survey_DB1BMarket_{year}_{quarter}.csv")
+            df = pd.read_csv(f"data/data_{year}/Origin_and_Destination_Survey_DB1BMarket_{year}_{quarter}.csv", low_memory=False)
 
             filtered = df[
                 (df["MktCoupons"] == 1) # direct flight
@@ -43,10 +43,15 @@ def build_summary():
 
 def filter_to_similar_distance(summary, target_origin, target_dest):
 
+    '''
+    We want to filter our summary df to trips relatively similar to our target trip. 
+    '''
 
     target_dist = summary[(summary["Origin"] == target_origin) & (summary["Dest"] == target_dest)]["distance"].median()
+    target_passengers = summary[(summary["Origin"] == target_origin) & (summary["Dest"] == target_dest)]["sampled_passengers"].median()
+
     filtered = summary[summary["distance"].between(0.75 * target_dist, 1.25 * target_dist)] # filter to trips that are similar in distance
-    filtered = filtered[filtered["sampled_passengers"] > 1000] # require some decent traffic
+    filtered = filtered[filtered["sampled_passengers"].between(0.75 * target_passengers, 1.25 * target_passengers)] # filter to trips that are similar in passenger volume 
     return filtered
 
 

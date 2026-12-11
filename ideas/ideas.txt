@@ -1,0 +1,11 @@
+Question:
+
+Did fares rise more on routes where American and US Airways competed before the merger than on similar routes where they didn’t overlap?
+
+Steps to answer: 
+
+1) Explore dataset, get comfortable
+2) Look for routes that are "similar" to each other (How do we define similar? Similar distance, passenger volume, and pre-merger fare trends?)
+3) 
+
+For example, if average fares rise $25 on overlap routes and $10 on comparable routes, the difference-in-differences estimate is $15.
