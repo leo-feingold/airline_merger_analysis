@@ -44,21 +44,38 @@ def build_summary():
 def filter_to_similar_distance(summary, target_origin, target_dest):
 
     '''
-    We want to filter our summary df to trips relatively similar to our target trip. 
+    We want to filter our summary df to trips relatively similar to our target trip. Also some other filters...
     '''
 
     target_dist = summary[(summary["Origin"] == target_origin) & (summary["Dest"] == target_dest)]["distance"].median()
     target_passengers = summary[(summary["Origin"] == target_origin) & (summary["Dest"] == target_dest)]["sampled_passengers"].median()
 
     filtered = summary[summary["distance"].between(0.75 * target_dist, 1.25 * target_dist)] # filter to trips that are similar in distance
-    filtered = filtered[filtered["sampled_passengers"].between(0.75 * target_passengers, 1.25 * target_passengers)] # filter to trips that are similar in passenger volume 
-    return filtered
+    #filtered = filtered[filtered["sampled_passengers"].between(0.75 * target_passengers, 1.25 * target_passengers)] # filter to trips that are similar in passenger volume 
+    filtered = filtered[filtered["sampled_passengers"] >= 1000]
+    num_qualifying_quarters = filtered.groupby(["Origin", "Dest"])["Quarter"].transform("size")
 
+    return filtered.loc[num_qualifying_quarters == 8].copy()
+    
+def compute_q_over_q_price_change(filtered):
+    '''
+    Compute the quarter over quarter price percent change
+    '''
+
+    result = filtered.sort_values(["Origin", "Dest", "Year", "Quarter"], ascending=[True, True, True, True])
+    result["previous_fare"] = result.groupby(["Origin", "Dest"])["avg_fare"].shift(1)
+
+    result["fare_change"] = result["avg_fare"] - result["previous_fare"]
+    result["fare_pct_change"] = 100 * result["fare_change"] / result["previous_fare"]
+
+    return result
 
 def main():
     summary = build_summary()
     filtered = filter_to_similar_distance(summary, "EWR", "MSP")
-    filtered.to_csv("data/summary.csv", index=False)
+    result = compute_q_over_q_price_change(filtered)
+
+    result.to_csv("data/summary.csv", index=False)
 
 
 if __name__ == "__main__":
