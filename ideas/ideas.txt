@@ -20,3 +20,15 @@ not for the merger. Then, we compare that to the observed prices.
 Also, to validate the matrix completion model, mask a similar block of quarters entirely before the merger and see how well the model 
 reconstructs the known fares. That tests whether the method can predict a whole future stretch for a route, which is the job you’ll 
 actually ask it to do.
+
+
+
+In difference-in-differences terminology:
+- Treatment: The American Airlines–US Airways merger.
+- Treatment group: Routes where both airlines had a meaningful pre-merger market share.
+- Control group: Comparable routes where neither airline had a pre-merger presence.
+- Outcome variable: Average airfare.
+
+Ultimately, the research question is:
+
+Did airfares increase more on treated routes than on comparable control routes following the merger?
