@@ -7,7 +7,7 @@ def build_summary():
     We want to build one row per route (origin, destination) per quarter. 
     '''
 
-    years = [2012]
+    years = [2012, 2013]
     quarters = [1, 2, 3, 4]
 
     quarterly_summaries = []
@@ -55,7 +55,7 @@ def filter_to_similar_distance(summary, target_origin, target_dest):
     filtered = filtered[filtered["sampled_passengers"] >= 1000]
     num_qualifying_quarters = filtered.groupby(["Origin", "Dest"])["Quarter"].transform("size")
 
-    return filtered.loc[num_qualifying_quarters == 4].copy()
+    return filtered.loc[num_qualifying_quarters == 8].copy()
     
 def compute_q_over_q_price_change(filtered):
 
@@ -77,7 +77,7 @@ def filter_to_similar_price_trends(result, target_origin, target_dest):
     for each quarter of our target route, find other trips whose percent change is within some range of the target route's change for that year/quarter
     '''
 
-    years = [2012]
+    years = [2012, 2013]
     quarters = [1, 2, 3, 4]
     passes = []
 
@@ -95,7 +95,7 @@ def filter_to_similar_price_trends(result, target_origin, target_dest):
                                             (result["Quarter"] == quarter) &
                                             (result["Year"] == year)]["fare_pct_change"].item()
             
-            tolerance = max(2.5, 0.25 * abs(target_change_in_price))
+            tolerance = max(5, 0.25 * abs(target_change_in_price))
 
             temp = result[(result["Quarter"] == quarter) &
                               (result["Year"] == year) &
@@ -105,7 +105,7 @@ def filter_to_similar_price_trends(result, target_origin, target_dest):
 
     final = pd.concat(passes, ignore_index=True)
     num_qualifying_quarters = final.groupby(["Origin", "Dest"])["Quarter"].transform("size")
-    return final.loc[num_qualifying_quarters == 4].copy()
+    return final.loc[num_qualifying_quarters == 8].copy()
     
 
 def main():
@@ -113,20 +113,25 @@ def main():
     filtered = filter_to_similar_distance(summary, "EWR", "MSP")
     result = compute_q_over_q_price_change(filtered)
 
-    changes = result.pivot(
-        index=["Origin", "Dest"], columns="Quarter", values="fare_pct_change"
-    )[[2, 3, 4]]
+    changes = (
+        result.pivot(
+            index=["Origin", "Dest"],
+            columns=["Year", "Quarter"],
+            values="fare_pct_change",
+        )
+        .drop(columns=[(2012, 1)])
+    )
 
     target = changes.loc[("EWR", "MSP")]
     gaps = changes.drop(index=("EWR", "MSP")).dropna().sub(target).abs()
     print(gaps.assign(required_tolerance=gaps.max(axis=1))
             .sort_values("required_tolerance")
-            .head())
+            .head(15))
 
 
     final = filter_to_similar_price_trends(result, "EWR", "MSP")
 
-    final.to_csv("data/summary.csv", index=False)
+    final.to_csv("data/similar_routes.csv", index=False)
 
 
 if __name__ == "__main__":
