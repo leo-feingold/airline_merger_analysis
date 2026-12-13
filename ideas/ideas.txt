@@ -29,6 +29,6 @@ In difference-in-differences terminology:
 - Control group: Comparable routes where neither airline had a pre-merger presence.
 - Outcome variable: Average airfare.
 
-Ultimately, the research question is:
+The research question is:
 
 Did airfares increase more on treated routes than on comparable control routes following the merger?

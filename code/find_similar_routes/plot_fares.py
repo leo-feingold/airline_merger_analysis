@@ -1,9 +1,11 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
+target_origin = "LGA"
+target_dest = "CMH"
 
 def main():
-    df = pd.read_csv("data/summary.csv")
+    df = pd.read_csv(f"/Users/leofeingold/Desktop/airline_merger_analysis/data/similar_routes_{target_origin}_to_{target_dest}.csv")
 
     fares = df.pivot(
         index=["Year", "Quarter"],
@@ -17,7 +19,7 @@ def main():
     fig, ax = plt.subplots(figsize=(9, 5))
 
     for origin, dest in fares.columns:
-        is_target = (origin, dest) == ("EWR", "MSP")
+        is_target = (origin, dest) == (target_origin, target_dest)
         ax.plot(
             x,
             fares[(origin, dest)],
@@ -29,7 +31,7 @@ def main():
     ax.set_xticks(x, labels)
     ax.set_xlabel("Year and quarter")
     ax.set_ylabel("Average fare ($)")
-    ax.set_title("Quarterly average fares by route")
+    ax.set_title(f"Quarterly average fares by route\nTarget Route: {target_origin} to {target_dest}")
     ax.grid(axis="y", alpha=0.25)
     ax.legend()
 

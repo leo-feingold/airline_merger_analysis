@@ -74,7 +74,7 @@ def compute_q_over_q_price_change(filtered):
 def filter_to_similar_price_trends(result, target_origin, target_dest):
 
     '''
-    for each quarter of our target route, find other trips whose percent change is within some range of the target route's change for that year/quarter
+    For each quarter of our target route, find other trips whose percent change is within some range of the target route's change for that year/quarter
     '''
 
     years = [2012, 2013]
@@ -95,7 +95,7 @@ def filter_to_similar_price_trends(result, target_origin, target_dest):
                                             (result["Quarter"] == quarter) &
                                             (result["Year"] == year)]["fare_pct_change"].item()
             
-            tolerance = max(5, 0.25 * abs(target_change_in_price))
+            tolerance = max(8.2, 0.25 * abs(target_change_in_price))
 
             temp = result[(result["Quarter"] == quarter) &
                               (result["Year"] == year) &
@@ -109,8 +109,10 @@ def filter_to_similar_price_trends(result, target_origin, target_dest):
     
 
 def main():
+    target_origin = "ORD"
+    target_dest = "PHX"
     summary = build_summary()
-    filtered = filter_to_similar_distance(summary, "EWR", "MSP")
+    filtered = filter_to_similar_distance(summary, target_origin, target_dest)
     result = compute_q_over_q_price_change(filtered)
 
     changes = (
@@ -122,16 +124,16 @@ def main():
         .drop(columns=[(2012, 1)])
     )
 
-    target = changes.loc[("EWR", "MSP")]
-    gaps = changes.drop(index=("EWR", "MSP")).dropna().sub(target).abs()
+    target = changes.loc[(target_origin, target_dest)]
+    gaps = changes.drop(index=(target_origin, target_dest)).dropna().sub(target).abs()
     print(gaps.assign(required_tolerance=gaps.max(axis=1))
             .sort_values("required_tolerance")
             .head(15))
 
 
-    final = filter_to_similar_price_trends(result, "EWR", "MSP")
+    final = filter_to_similar_price_trends(result, target_origin, target_dest)
 
-    final.to_csv("data/similar_routes.csv", index=False)
+    final.to_csv(f"data/similar_routes_{target_origin}_to_{target_dest}.csv", index=False)
 
 
 if __name__ == "__main__":
