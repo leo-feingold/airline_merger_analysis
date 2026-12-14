@@ -31,30 +31,39 @@ def get_merging_carrier_shares(df):
     return shares.reset_index()
 
 
-def identify_treated_routes(df, min_share):
+def identify_treated_routes(df, min_share, min_quarters=8):
 
     '''
-    Identify route-quarters where both carriers meet the share threshold
+    Identify routes where both carriers meet the min market-share threshold for at least n out of k quarters
     '''
 
-    return df.loc[
+    qualifying = df.loc[
         (df["AA"] >= min_share)
         & (df["US"] >= min_share)
     ].copy()
+
+    counts = qualifying.groupby(["Origin", "Dest"]).size()
+
+    treated = counts[counts >= min_quarters].reset_index(name="qualifying_quarters")
+    treated = treated.drop("qualifying_quarters", axis=1)
+
+    return treated
+
 
 
 def main():
 
     min_share = 0.2
+    min_quarters = 8
 
     market_shares = load_market_shares()
 
     carrier_shares = get_merging_carrier_shares(market_shares)
 
-    treated_routes = identify_treated_routes(carrier_shares, min_share)
+    treated_routes = identify_treated_routes(carrier_shares, min_share, min_quarters)
 
     print(treated_routes.head(20))
-    print(f"Qualifying route-quarters: {len(treated_routes)}")
+    print(f"Qualifying Routes: {len(treated_routes)}")
 
     treated_routes.to_csv("data/treated_routes.csv", index=False)
 
