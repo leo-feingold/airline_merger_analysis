@@ -2,28 +2,44 @@ import numpy as np
 import pandas as pd
 
 
-def load_route_summary():
+def load_data():
 
     '''
-    load the quarterly route summary created by build_route_summary.py
+    Load quarterly route summaries, treated routes, and control routes
     '''
 
-    return pd.read_csv("data/route_summary.csv")
+    summary = pd.read_csv("data/route_summary.csv")
+    treated = pd.read_csv("data/treated_routes.csv")
+    controls = pd.read_csv("data/control_routes.csv")
 
+    return summary, treated, controls
 
-def filter_eligible_routes(summary, target_origin, target_dest):
+def filter_eligible_routes(summary, controls, target_origin, target_dest):
+
     '''
-    keep routes within 25% of the target distance with 1,000+ sampled passengers each quarter
+    Keep control routes within 25% of the target distance with >= 1000 sampled passengers each quarter
     '''
 
-    target = summary[(summary["Origin"] == target_origin) & (summary["Dest"] == target_dest)]
+    target = summary.loc[(summary["Origin"] == target_origin) & (summary["Dest"] == target_dest)].copy()
+
     target_dist = target["distance"].median()
 
-    filtered = summary[summary["distance"].between(0.75 * target_dist, 1.25 * target_dist)]
-    filtered = filtered[filtered["sampled_passengers"] >= 1000]
+    control_summary = summary.merge(
+        controls[["Origin", "Dest"]],
+        on=["Origin", "Dest"],
+        how="inner"
+    )
+
+    filtered = control_summary.loc[
+        (control_summary["distance"].between(0.75 * target_dist, 1.25 * target_dist)) & 
+        (control_summary["sampled_passengers"] >= 1000)
+    ]
+
     num_qualifying_quarters = filtered.groupby(["Origin", "Dest"])["Quarter"].transform("size")
 
-    return filtered.loc[num_qualifying_quarters == 8].copy()
+    eligible = filtered.loc[num_qualifying_quarters == 8].copy()
+
+    return pd.concat([target, eligible], ignore_index=True)
 
 
 def calculate_quarterly_fare_changes(filtered):
@@ -58,8 +74,14 @@ def match_routes_by_fare_trend(result, target_origin, target_dest, k=5):
 
     distances = np.linalg.norm(vectors.to_numpy() - target_vector, axis=1)
     route_distances = pd.Series(distances, index=vectors.index, name="euclidean_distance")
-    route_distances = route_distances.drop(index=(target_origin, target_dest))
-    route_distances = route_distances.drop(index=(target_dest, target_origin))
+    
+    route_distances = route_distances.drop(index=[
+        (target_origin, target_dest),
+        (target_dest, target_origin)
+        ],
+        errors="ignore"
+    )
+
     closest_routes = route_distances.nsmallest(k).reset_index()
 
     target = pd.DataFrame({
@@ -75,16 +97,26 @@ def match_routes_by_fare_trend(result, target_origin, target_dest, k=5):
 
 
 def main():
-    target_origin = "JFK"
-    target_dest = "BOS"
+
     k = 5
 
-    summary = load_route_summary()
-    filtered = filter_eligible_routes(summary, target_origin, target_dest)
-    result = calculate_quarterly_fare_changes(filtered)
-    final = match_routes_by_fare_trend(result, target_origin, target_dest, k)
+    summary, treated, controls = load_data()
 
-    final.to_csv(f"data/similar_routes_{target_origin}_to_{target_dest}.csv", index=False)
+    for i in range(len(treated)):
+        target_origin = treated.iloc[i]["Origin"]
+        target_dest = treated.iloc[i]["Dest"]
+
+        print(f"Finding matches for {target_origin} -> {target_dest}")
+
+        filtered = filter_eligible_routes(summary, controls, target_origin, target_dest)
+
+        result = calculate_quarterly_fare_changes(filtered)
+
+        final = match_routes_by_fare_trend(result, target_origin, target_dest, k)
+
+        print(final[["Origin", "Dest", "euclidean_distance"]].drop_duplicates())
+
+        final.to_csv(f"data/similar_routes/similar_routes_{target_origin}_to_{target_dest}.csv", index=False)
 
 
 if __name__ == "__main__":
