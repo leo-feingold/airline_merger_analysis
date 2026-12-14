@@ -75,8 +75,8 @@ def match_routes_by_fare_trend(result, target_origin, target_dest, k=5):
 
 
 def main():
-    target_origin = "LGA"
-    target_dest = "CMH"
+    target_origin = "JFK"
+    target_dest = "BOS"
     k = 5
 
     summary = load_route_summary()
