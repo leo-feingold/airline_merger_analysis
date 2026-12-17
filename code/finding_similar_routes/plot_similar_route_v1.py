@@ -3,13 +3,14 @@ import matplotlib.pyplot as plt
 
 
 def main():
-    target_origin = "PHX"
-    target_dest = "ORD"
+    target_origin = "ORD"
+    target_dest = "PHL"
     percent_mode = False
 
-    path = f"data/similar_routes/similar_routes_{target_origin}_to_{target_dest}.csv"
+    path = f"data/similar_routes_2010_through_2012/similar_routes_{target_origin}_to_{target_dest}.csv"
     df = pd.read_csv(path)
     df = df.sort_values(["euclidean_distance", "Year", "Quarter"])
+    df = df.iloc[0:24]
 
     if percent_mode:
         column = "fare_pct_change"

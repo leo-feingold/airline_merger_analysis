@@ -9,7 +9,10 @@ def load_market_shares():
     Load previously calculated airline market shares
     '''
 
-    return pd.read_csv("data/market_shares.csv")
+    df = pd.read_csv("data/market_shares_2010_through_2013.csv")
+    df = df[df["Year"] < 2013]
+
+    return df
 
 
 def get_merging_carrier_shares(df):
@@ -53,7 +56,7 @@ def identify_control_routes(df, max_share, min_quarters=8):
 def main():
 
     max_share = 0.001
-    min_quarters = 8
+    min_quarters = 12
 
     market_shares = load_market_shares()
 
@@ -64,7 +67,7 @@ def main():
     print(control_routes.head(20))
     print(f"Qualifying Routes: {len(control_routes)}")
 
-    control_routes.to_csv("data/control_routes.csv", index=False)
+    control_routes.to_csv("data/control_routes_2010_through_2012.csv", index=False)
 
 
 if __name__ == "__main__":

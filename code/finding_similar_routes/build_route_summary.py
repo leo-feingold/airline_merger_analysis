@@ -7,7 +7,7 @@ def build_route_summary():
     calculate passenger totals, distance and passenger-weighted fares by route-quarter
     '''
 
-    years = [2012, 2013]
+    years = [2010, 2011, 2012, 2013]
     quarters = [1, 2, 3, 4]
     quarterly_summaries = []
 
@@ -43,7 +43,7 @@ def build_route_summary():
 
 def main():
     summary = build_route_summary()
-    summary.to_csv("data/route_summary.csv", index=False)
+    summary.to_csv("data/route_summary_2010_through_2013.csv", index=False)
 
 
 if __name__ == "__main__":

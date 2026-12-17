@@ -67,7 +67,7 @@ def calculate_market_shares(df):
 
 def main():
 
-    years = [2012, 2013]
+    years = [2010, 2011, 2012, 2013]
     quarters = [1, 2, 3, 4]
 
     quarterly_data = []
@@ -86,7 +86,7 @@ def main():
 
     market_shares = pd.concat(quarterly_data, ignore_index=True)
 
-    market_shares.to_csv("data/market_shares.csv", index=False)
+    market_shares.to_csv("data/market_shares_2010_through_2013.csv", index=False)
 
 
 if __name__ == "__main__":

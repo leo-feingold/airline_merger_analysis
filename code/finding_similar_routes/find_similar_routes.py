@@ -8,9 +8,10 @@ def load_data():
     Load quarterly route summaries, treated routes, and control routes
     '''
 
-    summary = pd.read_csv("data/route_summary.csv")
-    treated = pd.read_csv("data/treated_routes.csv")
-    controls = pd.read_csv("data/control_routes.csv")
+    summary = pd.read_csv("data/route_summary_2010_through_2013.csv")
+    summary = summary[summary["Year"] < 2013]
+    treated = pd.read_csv("data/treated_routes_2010_through_2012.csv")
+    controls = pd.read_csv("data/control_routes_2010_through_2012.csv")
 
     return summary, treated, controls
 
@@ -37,7 +38,7 @@ def filter_eligible_routes(summary, controls, target_origin, target_dest):
 
     num_qualifying_quarters = filtered.groupby(["Origin", "Dest"])["Quarter"].transform("size")
 
-    eligible = filtered.loc[num_qualifying_quarters == 8].copy()
+    eligible = filtered.loc[num_qualifying_quarters == 12].copy()
 
     return pd.concat([target, eligible], ignore_index=True)
 
@@ -70,6 +71,10 @@ def match_routes_by_fare_trend(result, target_origin, target_dest, k=5):
     ).sort_index(axis=1)
 
     vectors = vectors.iloc[:, 1:].dropna()
+
+    if (target_origin, target_dest) not in vectors.index:
+        return None
+
     target_vector = vectors.loc[(target_origin, target_dest)].to_numpy()
 
     distances = np.linalg.norm(vectors.to_numpy() - target_vector, axis=1)
@@ -114,9 +119,13 @@ def main():
 
         final = match_routes_by_fare_trend(result, target_origin, target_dest, k)
 
+        if final is None:
+            print(f"Skipping {target_origin} -> {target_dest}")
+            continue
+
         print(final[["Origin", "Dest", "euclidean_distance"]].drop_duplicates())
 
-        final.to_csv(f"data/similar_routes/similar_routes_{target_origin}_to_{target_dest}.csv", index=False)
+        final.to_csv(f"data/similar_routes_2010_through_2012/similar_routes_{target_origin}_to_{target_dest}.csv", index=False)
 
 
 if __name__ == "__main__":
