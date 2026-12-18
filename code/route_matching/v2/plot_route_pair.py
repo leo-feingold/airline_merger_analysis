@@ -10,14 +10,11 @@ def main():
     control_origin = "ABQ"
     control_dest = "DAL"
 
-    df = pd.read_csv(
-        "data/route_summary_2010_through_2013.csv"
-    )
+    df = pd.read_csv("data/route_summary_2010_through_2013.csv")
 
     # Filter to the two desired routes
     df = df.loc[
-        ((df["Origin"] == treated_origin) & (df["Dest"] == treated_dest))
-        |
+        ((df["Origin"] == treated_origin) & (df["Dest"] == treated_dest)) |
         ((df["Origin"] == control_origin) & (df["Dest"] == control_dest))
     ].copy()
 
