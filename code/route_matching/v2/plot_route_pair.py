@@ -11,7 +11,7 @@ def main():
     control_dest = "DAL"
 
     df = pd.read_csv(
-        "/Users/leofeingold/Desktop/airline_merger_analysis/data/route_summary_2010_through_2013.csv"
+        "data/route_summary_2010_through_2013.csv"
     )
 
     # Filter to the two desired routes

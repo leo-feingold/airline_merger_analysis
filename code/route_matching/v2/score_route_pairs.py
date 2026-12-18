@@ -3,11 +3,11 @@ import numpy as np
 
 
 def load_data():
-    route_summary = pd.read_csv("/Users/leofeingold/Desktop/airline_merger_analysis/data/route_summary_2010_through_2013.csv")
+    route_summary = pd.read_csv("data/route_summary_2010_through_2013.csv")
     route_summary = route_summary.loc[route_summary["Year"].between(2010, 2013)]
 
-    treated_routes = pd.read_csv("/Users/leofeingold/Desktop/airline_merger_analysis/data/treated_routes_2010_through_2012.csv")
-    control_routes = pd.read_csv("/Users/leofeingold/Desktop/airline_merger_analysis/data/control_routes_2010_through_2012.csv")
+    treated_routes = pd.read_csv("data/treated_routes_2010_through_2012.csv")
+    control_routes = pd.read_csv("data/control_routes_2010_through_2012.csv")
 
     return route_summary, treated_routes, control_routes
 

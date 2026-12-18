@@ -5,7 +5,7 @@ target_origin = "JFK"
 target_dest = "BOS"
 
 def main():
-    df = pd.read_csv(f"/Users/leofeingold/Desktop/airline_merger_analysis/data/similar_routes_{target_origin}_to_{target_dest}.csv")
+    df = pd.read_csv(f"data/similar_routes_{target_origin}_to_{target_dest}.csv")
 
     fares = df.pivot(
         index=["Year", "Quarter"],

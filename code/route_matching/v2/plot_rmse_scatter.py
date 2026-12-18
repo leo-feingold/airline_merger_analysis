@@ -4,7 +4,7 @@ from scipy.stats import linregress
 import numpy as np
 
 def load_data():
-    df = pd.read_csv("/Users/leofeingold/Desktop/airline_merger_analysis/data/pairs.csv")
+    df = pd.read_csv("data/pairs.csv")
     return df
 
 def plot_data(df):
