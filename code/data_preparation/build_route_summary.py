@@ -28,7 +28,7 @@ def build_route_summary():
 
             filtered["fare_times_passengers"] = filtered["MktFare"] * filtered["Passengers"]
 
-            grouped = filtered.groupby(["Year", "Quarter", "Origin", "Dest"]).agg(
+            grouped = filtered.groupby(["Year", "Quarter", "Origin", "Dest", "OriginCityMarketID", "DestCityMarketID"]).agg(
                 sampled_passengers=("Passengers", "sum"),
                 total_fare=("fare_times_passengers", "sum"),
                 distance=("NonStopMiles", "median"),
@@ -43,7 +43,7 @@ def build_route_summary():
 
 def main():
     summary = build_route_summary()
-    summary.to_csv("data/route_summary_2010_through_2013.csv", index=False)
+    summary.to_csv("data/route_summary_2010_through_2013_with_cities.csv", index=False)
 
 
 if __name__ == "__main__":
