@@ -1,0 +1,55 @@
+American Airlines and US Airways merger
+Limitations to discuss in the paper
+
+1. Sample size in the box plot
+   Each observation is a directional treated-control match. The same route
+   can appear in several matches, and fares in opposite directions may move
+   together. The 2.5-5 bin has 46 observations but only 18 distinct matchups
+   involving 5 treated airport pairs when we ignore direction. Even those
+   18 matchups can share routes. Keep this dependence in mind for inference.
+
+2. Differences across treated routes
+   Some routes may be easier to predict and have more qualifying controls.
+   They get more weight in the box plot. Check whether better matches also
+   perform better when we compare controls for the same treated route.
+
+3. Short validation period
+   We have 11 quarterly fare changes for training and only 4 for validation.
+   A match that held up in 2013 could drift apart over the next three years.
+   If we use 2013 to choose an RMSE cutoff, we also need to acknowledge that
+   we used that year to tune the method.
+
+4. Timing of the merger
+   The announcement came early in 2013, so airlines may have adjusted prices
+   during validation. The merger closed late in Q4, leaving most of that
+   quarter before closing. Integration took time. Check how results change
+   if we treat 2013 as a transition year.
+
+5. Geographic overlap
+   We exclude controls connecting the same two city markets in either
+   direction. Market boundaries are imperfect, and routes that share one
+   endpoint can still face the same local demand or capacity changes.
+
+6. Changes in control markets
+   AA or US could gain share on a control route after the merger. Competitors
+   could also change prices across their networks. This could affect both
+   groups, so our estimate may miss industry-wide effects. Flag changes for
+   sensitivity checks. Dropping controls based on later behavior can bias
+   the comparison.
+
+7. Which routes qualify
+   Revenue share and quarter cutoffs determine which routes count as
+   treated. Distance and passenger filters narrow the control pool. A
+   tighter RMSE cutoff can leave some treated routes without a match.
+   Report coverage and check how results change under other cutoffs.
+
+8. Fare measurement
+   DB1B samples tickets. Fares and market shares can be noisy on thin
+   routes. Passenger-weighted fares can change when the mix of travelers
+   changes. Our single-coupon filter also leaves out connecting trips.
+
+9. Parallel trends
+   Similar quarterly fare changes before the merger do not establish that
+   fares would have continued to move together without it. Route-specific
+   changes in demand, capacity or competition could explain later gaps.
+   Check pre-merger fare trends and run placebo comparisons.

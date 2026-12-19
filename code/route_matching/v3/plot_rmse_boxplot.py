@@ -51,19 +51,14 @@ def plot_data(df):
             continue
 
         validation_groups.append(errors)
-        tick_labels.append(
-            f"{label}\nTotal: {len(errors)}\n"
-            f"Distinct: {group['match'].nunique()}\n"
-            f"Treated: {group['treated'].nunique()}\n"
-            f"Controls: {group['control'].nunique()}"
-        )
+        tick_labels.append(f"{label}\n(n={len(errors)})")
 
     plt.figure(figsize=(12, 7))
     plt.boxplot(validation_groups)
     plt.xticks(range(1, len(tick_labels) + 1), tick_labels)
     plt.xlabel("Training RMSE (2010-2012)")
     plt.ylabel("Validation RMSE (2013)")
-    plt.title("Validation RMSE by Training RMSE\nTotal includes both directions. Other counts ignore direction.")
+    plt.title("Validation RMSE by Training RMSE")
     plt.tight_layout()
     plt.grid(axis="y", alpha=0.3)
     plt.show()
