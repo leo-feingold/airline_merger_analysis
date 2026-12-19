@@ -4,9 +4,9 @@ Limitations to discuss in the paper
 1. Sample size in the box plot
    Each observation is a directional treated-control match. The same route
    can appear in several matches, and fares in opposite directions may move
-   together. The 2.5-5 bin has 46 observations but only 18 distinct matchups
+   together. The 2.5-5 bin has 52 observations but only 21 distinct matchups
    involving 5 treated airport pairs when we ignore direction. Even those
-   18 matchups can share routes. Keep this dependence in mind for inference.
+   21 matchups can share routes. Keep this dependence in mind for inference.
 
 2. Differences across treated routes
    Some routes may be easier to predict and have more qualifying controls.
@@ -26,8 +26,14 @@ Limitations to discuss in the paper
    if we treat 2013 as a transition year.
 
 5. Geographic overlap
-   We exclude controls connecting the same two city markets in either
-   direction. Market boundaries are imperfect, and routes that share one
+   We exclude controls connecting the same two city markets in the same
+   direction but allow the reverse trip. For example, PHX to MDW can match
+   ORD to PHX. Travelers going opposite ways have different destinations,
+   but the merger could affect fares in both directions. If both fares rise
+   by similar amounts, we could underestimate the merger's effect. Compare
+   estimates with and without reverse matches as a robustness check.
+
+   Market boundaries are imperfect, and routes that share one
    endpoint can still face the same local demand or capacity changes.
 
 6. Changes in control markets
