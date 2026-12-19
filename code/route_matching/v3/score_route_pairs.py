@@ -51,8 +51,17 @@ def filter_eligible_routes(route_summary, control_routes, target_origin, target_
         (control_summary["DestCityMarketID"] == target_origin_city)
     )
 
+    # Do we want to include reverse directions? Spillover effect? 
+    """
     filtered = control_summary.loc[
         ~(same_direction | reverse_direction) &
+        (control_summary["distance"].between(0.75 * target_dist, 1.25 * target_dist)) & 
+        (control_summary["sampled_passengers"] >= 1000)
+    ]
+    """
+
+    filtered = control_summary.loc[
+        ~(same_direction) &
         (control_summary["distance"].between(0.75 * target_dist, 1.25 * target_dist)) & 
         (control_summary["sampled_passengers"] >= 1000)
     ]
